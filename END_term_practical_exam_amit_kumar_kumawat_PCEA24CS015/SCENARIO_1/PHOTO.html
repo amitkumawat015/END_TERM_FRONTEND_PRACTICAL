@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Travel Gallery — Pop-up Viewer</title>
+  <style>
+    :root {
+      --bg-page: #f6f8fb;
+      --text-main: #111827;
+      --shadow-card: 0 10px 24px rgba(15, 23, 42, 0.10);
+      --shadow-hover: 0 18px 34px rgba(15, 23, 42, 0.20);
+      --shadow-modal: 0 28px 60px rgba(0, 0, 0, 0.55);
+      --radius-tile: 18px;
+      --radius-modal-tile: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 44px 20px;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: clamp(1.75rem, 3vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 34px;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .tile {
+      position: relative;
+      height: 190px;
+      border: none;
+      border-radius: var(--radius-tile);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+    }
+
+    .tile:hover {
+      transform: scale(1.045);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .tile:focus-visible {
+      outline: 3px solid #2563eb;
+      outline-offset: 3px;
+      transform: scale(1.03);
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 16, 20, 0.86);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 28px;
+      z-index: 1000;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .close-btn {
+      position: fixed;
+      top: 22px;
+      right: 28px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      font-size: 2rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .close-btn:hover {
+      background-color: rgba(255, 255, 255, 0.24);
+      transform: scale(1.08);
+    }
+
+    .close-btn:focus-visible {
+      outline: 3px solid #ffffff;
+      outline-offset: 2px;
+    }
+
+    .lightbox-tile {
+      width: min(700px, 92vw);
+      height: min(430px, 64vh);
+      border-radius: var(--radius-modal-tile);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: clamp(2rem, 5vw, 2.85rem);
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      box-shadow: var(--shadow-modal);
+      animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .lightbox-hint {
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 0.875rem;
+      user-select: none;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.92);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @media (max-width: 700px) {
+      .gallery {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+      }
+    }
+
+    @media (max-width: 460px) {
+      .gallery {
+        grid-template-columns: 1fr;
+      }
+
+      .tile {
+        height: 160px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>Travel Gallery</h1>
+
+    <section class="gallery" aria-label="Travel destination tiles">
+      <button type="button" class="tile" style="background: linear-gradient(135deg, #2ec4b6, #1b5e91);">Mountain</button>
+      <button type="button" class="tile" style="background: linear-gradient(135deg, #38d6e7, #4a78e0);">Beach</button>
+      <button type="button" class="tile" style="background: linear-gradient(135deg, #6cc24a, #97d947);">Forest</button>
+      <button type="button" class="tile" style="background: linear-gradient(135deg, #f9a825, #ffb300);">Desert</button>
+      <button type="button" class="tile" style="background: linear-gradient(135deg, #5e3c7b, #41587d);">City</button>
+      <button type="button" class="tile" style="background: linear-gradient(135deg, #00b4db, #0072ff);">Lake</button>
+    </section>
+  </main>
+
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-labelledby="lightbox-tile">
+    <button id="close-btn" class="close-btn" type="button" aria-label="Close pop-up">&times;</button>
+    <div id="lightbox-tile" class="lightbox-tile"></div>
+    <p class="lightbox-hint">Press Esc or click outside the card to close</p>
+  </div>
+
+  <script>
+    const tiles = document.querySelectorAll(".tile");
+    const lightbox = document.getElementById("lightbox");
+    const lightboxTile = document.getElementById("lightbox-tile");
+    const closeBtn = document.getElementById("close-btn");
+    let lastFocusedTile = null;
+
+    function openLightbox(tile) {
+      lastFocusedTile = tile;
+      lightboxTile.textContent = tile.textContent.trim();
+      lightboxTile.style.background = tile.style.background;
+      lightbox.classList.remove("hidden");
+      closeBtn.focus();
+    }
+
+    function closeLightbox() {
+      lightbox.classList.add("hidden");
+      lightboxTile.style.background = "";
+      lightboxTile.textContent = "";
+      if (lastFocusedTile) {
+        lastFocusedTile.focus();
+        lastFocusedTile = null;
+      }
+    }
+
+    for (let i = 0; i < tiles.length; i++) {
+      tiles[i].addEventListener("click", function () {
+        openLightbox(tiles[i]);
+      });
+    }
+
+    closeBtn.addEventListener("click", closeLightbox);
+
+    lightbox.addEventListener("click", function (event) {
+      if (event.target === lightbox) {
+        closeLightbox();
+      }
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !lightbox.classList.contains("hidden")) {
+        closeLightbox();
+      }
+    });
+  </script>
+</body>
+</html>

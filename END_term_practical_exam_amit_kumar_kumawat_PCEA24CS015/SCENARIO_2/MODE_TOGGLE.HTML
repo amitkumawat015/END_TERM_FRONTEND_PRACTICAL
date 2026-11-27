@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Blog — Theme Toggle</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --text: #111827;
+      --card: #ffffff;
+      --accent: #3b72c4;
+      --muted: #6b7280;
+      --border: #e2e8f0;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --shadow-hover: 0 14px 30px rgba(15, 23, 42, 0.10);
+    }
+
+    body.dark {
+      --bg: #0c1017;
+      --text: #f3f4f6;
+      --card: #161e2a;
+      --accent: #6096f5;
+      --muted: #9ca3af;
+      --border: #253144;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --shadow-hover: 0 14px 32px rgba(0, 0, 0, 0.50);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 40px 20px;
+      transition: background-color 0.28s ease, color 0.28s ease;
+    }
+
+    .page {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 20px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+      transition: border-color 0.28s ease;
+    }
+
+    h1 {
+      font-size: clamp(1.75rem, 3vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--card);
+      color: var(--accent);
+      border: 1.5px solid var(--accent);
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .theme-btn:hover {
+      background-color: var(--accent);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .theme-btn:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .posts {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 30px;
+      box-shadow: var(--shadow);
+      transition: background-color 0.28s ease, border-color 0.28s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .card h2 {
+      color: var(--accent);
+      font-size: 1.38rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      transition: color 0.28s ease;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+      transition: color 0.28s ease;
+    }
+
+    .excerpt {
+      color: var(--text);
+      font-size: 1.02rem;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 520px) {
+      .card {
+        padding: 20px;
+      }
+
+      .theme-btn {
+        padding: 8px 14px;
+        font-size: 0.88rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="top-bar">
+      <h1>My Blog</h1>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-pressed="false">
+        <span id="theme-icon" aria-hidden="true">🌙</span>
+        <span id="theme-label">Dark mode</span>
+      </button>
+    </header>
+
+    <main class="posts">
+      <article class="card">
+        <h2>Learning HTML the Easy Way</h2>
+        <p class="meta">12 Nov 2026 &bull; 3 min read</p>
+        <p class="excerpt">
+          HTML gives structure to a web page. Start with headings, paragraphs and lists, then slowly add images and links.
+        </p>
+      </article>
+
+      <article class="card">
+        <h2>Why CSS Variables Are Useful</h2>
+        <p class="meta">8 Nov 2026 &bull; 4 min read</p>
+        <p class="excerpt">
+          With CSS variables you can change the colours of a whole website by editing only a few lines.
+        </p>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    const toggleBtn = document.getElementById("theme-toggle");
+    const themeIcon = document.getElementById("theme-icon");
+    const themeLabel = document.getElementById("theme-label");
+    const STORAGE_KEY = "myBlogTheme";
+
+    function applyTheme(isDark) {
+      document.body.classList.toggle("dark", isDark);
+      toggleBtn.setAttribute("aria-pressed", String(isDark));
+      themeIcon.textContent = isDark ? "☀️" : "🌙";
+      themeLabel.textContent = isDark ? "Light mode" : "Dark mode";
+    }
+
+    const savedTheme = localStorage.getItem(STORAGE_KEY);
+    const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    applyTheme(savedTheme ? savedTheme === "dark" : prefersDark);
+
+    toggleBtn.addEventListener("click", function () {
+      const isDarkNow = !document.body.classList.contains("dark");
+      applyTheme(isDarkNow);
+      localStorage.setItem(STORAGE_KEY, isDarkNow ? "dark" : "light");
+    });
+  </script>
+</body>
+</html>
